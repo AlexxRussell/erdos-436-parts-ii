@@ -1,0 +1,46 @@
+{
+  "title": "Finiteness and positive natural density for three consecutive odd-power residues (Erdos Problem #436, Part (ii))",
+  "creators": [
+    {
+      "name": "Russell, Alexander J. D.",
+      "given_name": "Alexander J. D.",
+      "family_name": "Russell",
+      "orcid": "0009-0005-1759-4460"
+    }
+  ],
+  "resource_type": "Publication / Preprint",
+  "publication_date": "2026-12-21",
+  "version": "1.0.0",
+  "language": "English",
+  "publisher": "Zenodo",
+  "description": "Let k >= 3 be an odd integer, and for a prime p let r(k, 3, p) be the least positive integer r such that r, r+1, r+2 are all nonzero k-th power residues modulo p (or infinity if none exists). Put Lambda(k, 3) = limsup_{p -> infinity} r(k, 3, p) over primes p. Answering the finiteness question in Part (ii) of Erdos Problem #436 (Lehmer and Lehmer 1962; Erdos and Graham 1980), we prove unconditionally that Lambda(k, 3) < infinity for every odd k >= 3. More strongly, for every odd k >= 3 and every completely multiplicative f : N_{>0} -> mu_k, the set of positive integers n with f(n) = f(n+1) = f(n+2) = 1 possesses a strictly positive natural density. The analytic inputs are Brice Pouly's three-point affine Elliott theorem (PALOMAR-2026-12-19-000126, commit 0ab1014590b54c25ad1ccee5bb29ad43281ac785, dual-kernel checked, neutral automated review codex:gpt-6.2-sol with no warnings) and Levent Alpoge's Lean 4 proof of Dirichlet GRH (New.grh). We independently recompiled the full ElliottSolution closure, and no step of the main theorems relies on trusting AI-generated prose: both erdos_436.parts.ii and the positive natural density theorem are independently machine-checked end-to-end by the unmodified Lean 4.37.0 kernel and transitive leanchecker --fresh replay using only propext, Classical.choice, and Quot.sound. The standalone conditional reduction is also checked in stock Lean 4.33.1, and the written reduction passed a zero-tool blinded Claude Fable 5.2 audit (ACCEPT). Part (i) was previously proved by Hildebrand (1991, formalized at PALOMAR-2026-12-15-000015), and Part (iii) (growth rate in k) remains open. All companion sources and verification receipts are publicly archived for independent reproduction.",
+  "keywords": [
+    "power residues",
+    "Erdos Problem 436",
+    "Lehmer conjecture",
+    "multiplicative functions",
+    "affine Elliott theorem",
+    "Dirichlet GRH",
+    "natural density",
+    "Lean 4",
+    "formal verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/AlexxRussell/erdos-436-parts-ii/releases/tag/v1.0.0",
+      "relation": "isSupplementedBy",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ],
+  "licenses": [
+    {
+      "id": "CC-BY-4.0",
+      "scope": "Manuscript and explanatory text"
+    },
+    {
+      "id": "MIT",
+      "scope": "Original verification code and companion data (third-party quintic certificate retains its own MIT notice)"
+    }
+  ]
+}

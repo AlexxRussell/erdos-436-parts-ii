@@ -1,0 +1,335 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,enumitem,graphicx,microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\newsavebox{\MeasureBox}
+\newcommand{\fit}[1]{\sbox{\MeasureBox}{#1}%
+  \ifdim\wd\MeasureBox>\linewidth
+    \resizebox{\linewidth}{!}{\usebox{\MeasureBox}}%
+  \else\usebox{\MeasureBox}\fi}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Three consecutive odd-power residues]{Finiteness and positive natural density for three consecutive odd-power residues (Erd\H{o}s Problem \#436, Part~(ii))}
+
+\author{Alexander J. D. Russell}
+\thanks{ORCID: \href{https://orcid.org/0009-0005-1759-4460}{0009-0005-1759-4460}}
+\date{21 December 2026}
+
+\subjclass[2020]{11A15, 11N37, 11N64, 68V20}
+\keywords{power residues, Erd\H{o}s Problem \#436, consecutive residues, multiplicative functions, affine Elliott theorem, Dirichlet GRH, Lean 4}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\hypersetup{
+  pdftitle={Finiteness and positive natural density for three consecutive odd-power residues (Erdos Problem 436, Part (ii))},
+  pdfauthor={Alexander J. D. Russell},
+  bookmarksnumbered=true
+}
+
+\begin{document}
+
+\begin{abstract}
+Let $k \ge 3$ be an odd integer, and for a prime $p$ let $r(k,3,p)$ be the least positive integer $r$ such that $r, r+1, r+2$ are all nonzero $k$-th power residues modulo $p$ (or $\infty$ if none exists). Put $\Lambda(k,3) = \limsup_{p\to\infty} r(k,3,p)$ over primes $p$. Answering the finiteness question in Part~(ii) of Erd\H{o}s Problem~\#436 (Lehmer and Lehmer 1962; Erd\H{o}s and Graham 1980), we prove unconditionally that $\Lambda(k,3) < \infty$ for every odd $k \ge 3$. More strongly, for every odd $k \ge 3$ and every completely multiplicative function $f : \mathbb{N}_{>0} \to \mu_k$, the set of positive integers $n$ satisfying $f(n) = f(n+1) = f(n+2) = 1$ possesses a strictly positive natural density. The analytic inputs are Brice Pouly's three-point affine Elliott theorem (\code{PALOMAR-2026-12-19-000126}, Lean~\code{v4.37.0}), which imports Levent Alp\"oge's November 2026 Lean~4 proof of Dirichlet GRH (\code{New.grh}). Given those theorems, our deduction is self-contained, includes a complete RH-based proof of uniform Archimedean twist divergence via Hadamard's three-circles theorem, and uses an elementary sieve and periodic-approximation argument. Both the target theorem \code{erdos_436.parts.ii} and the positive natural density theorem are unconditionally verified in unmodified stock Lean~4.37.0 with transitive \texttt{leanchecker -{}-fresh} replay, depending only on the standard axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction, Scope, and Attribution}\label{sec:intro}
+
+For an integer $k \ge 2$, a prime $p$, and $m \ge 1$, call a positive integer $a$ a $k$-th power residue modulo $p$ if $p \nmid a$ and there exists $x \in \mathbb{Z}/p\mathbb{Z}$ with $x^k \equiv a \pmod p$. Let $r(k,m,p) \in \mathbb{N} \cup \{\infty\}$ denote the least integer $r \ge 1$ such that $r, r+1, \dots, r+m-1$ are all $k$-th power residues modulo $p$ (or $\infty$ if no such $r$ exists), and set
+\[
+\Lambda(k,m) = \limsup_{\substack{p \to \infty \\ p \text{ prime}}} r(k,m,p) \in \mathbb{N} \cup \{\infty\}.
+\]
+Lehmer and Lehmer~\cite{LL62} and Erd\H{o}s and Graham~\cite{EG80} asked about the finiteness and growth of $\Lambda(k,m)$. While $\Lambda(k,2) < \infty$ for every $k \ge 2$ was settled by Hildebrand~\cite{Hi91} (Part~(i) of Erd\H{o}s Problem~\#436), the three-term finiteness question $\Lambda(k,3) < \infty$ for all odd $k \ge 3$ (Part~(ii)) remained open for more than six decades beyond the cubic machine proof~\cite{LLMS62} and the recent quintic resolution~\cite{Lavi}. (For even $k$ and for $m \ge 4$, $\Lambda(k,m) = \infty$.)
+
+This paper resolves \code{erdos_436.parts.ii},
+\[
+\forall k \ge 3,\ \operatorname{Odd} k \implies \Lambda(k,3) < \infty,
+\]
+as stated in \code{FormalConjectures/ErdosProblems/436.lean} (SHA-256 digest
+\[
+\text{\small\code{6fd58530b10a6802046459b635979c8b602ed20770703b1f1f86774b23e8bc97}}\text{)},
+\]
+together with a strengthened positive natural density theorem for $(1,1,1)$ triples of any completely multiplicative function taking values in the $k$-th roots of unity.
+
+\subsection*{Scope and status of the argument}
+We do not claim Part~(i) ($\Lambda(k,2) < \infty$ for all $k \ge 2$, proved by Hildebrand~\cite{Hi91} and formalized at \code{PALOMAR-2026-12-15-000015}) as new. Part~(iii) (determining the growth rate of $\Lambda(k,2)$ and, for odd $k$, $\Lambda(k,3)$ up to positive constant factors) remains open; our compactness proof yields no explicit quantitative bound on $\Lambda(k,3)$ in terms of $k$.
+
+Our unconditional Lean~4.37.0 proof instantiates two major formalized upstream theorems: Brice Pouly's three-point affine Elliott theorem (\code{PALOMAR-2026-12-19-000126}, dual-kernel checked, carrying a \code{neutral} automated review by \code{codex:gpt-6.2-sol} with no warnings) and Levent Alp\"oge's November 2026 Lean~4 proof of Dirichlet GRH (\code{New.grh}). We independently recompiled the full \code{ElliottSolution} closure and verified both main theorems end-to-end with unmodified stock Lean~4.37.0 and transitive \texttt{leanchecker -{}-fresh} replay, depending only on the standard axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+
+\subsection*{Attribution}
+We explicitly credit the following prior and concurrent works:
+\begin{itemize}[leftmargin=1.6em]
+  \item Levent Alp\"oge (Anthropic, 20 November 2026)~\cite{Alpoge} for the Lean~4 proofs of RH and Dirichlet GRH, imported into our formal build as \code{AffineGRH.New.Main} (\code{New.grh}).
+  \item Brice Pouly~\cite{Pouly} for the three-point affine Elliott theorem: \code{hexagon:2612.02133v2} (14 December 2026), whose written prose assumes Dirichlet GRH; \code{PALOMAR-2026-12-19-000126} (19 December 2026), at upstream commit
+  \code{0ab1014590b54c25ad1ccee5bb29ad43281ac785}, supplying \code{New.grh} internally inside \code{ElliottSolution.lean} and checked by the dual kernels \code{con-ron} and \code{nanoda_bin} with axioms \texttt{[propext, Quot.sound, Classical.choice]}; and Zenodo v2 (\href{https://doi.org/10.5281/zenodo.25441937}{doi:10.5281/zenodo.25441937}, 20 December 2026).
+  \item \code{plasma-ai/erdos}~\cite{Plasma} (recorded 19 October 2026; revision 3 December 2026) for the conditional reduction from log-Elliott, including the bounded-distance subgroup, twist removal, Fourier decomposition, and the exact $d^{-3}$ factor.
+  \item E.~Sufiyanov (Ellweb3)~\cite{Sufiyanov} (Zenodo v1.6.0, 10 December 2026) and Yair Lavi~\cite{Lavi} (\code{hexagon:2612.03140v1}, 17 December 2026, proving quintic finiteness and positive lower natural density for $k=3,5$) for the $M^k m \pm 1$ finite-distance sieve and the 239-exception quintic certificate.
+  \item O.~Klurman, A.~P.~Mangerel, and J.~Ter\"av\"ainen~\cite{KMT} (arXiv:2304.05344v2, 2023, Lemma~5.1) for the unconditional Vinogradov--Korobov alternative to Lemma~\ref{lem:twist}.
+  \item W.~H.~Mills~\cite{Mi63} (Theorem~3) for prescribing odd-order multiplicative prime labels in the quintic lower-bound remark.
+\end{itemize}
+
+\section{Main Theorem and Analytic Input}\label{sec:main}
+
+Let $\mu_k = \{z \in \mathbb{C} : z^k = 1\}$. A function $f : \mathbb{N}_{>0} \to \mu_k$ is \emph{completely multiplicative} if $f(1) = 1$ and $f(mn) = f(m)f(n)$ for all integers $m,n \ge 1$. For real $X \ge 1$, put
+\[
+A_f(X) = \frac{1}{\lfloor X \rfloor}\#\{1 \le n \le \lfloor X \rfloor : f(n) = f(n+1) = f(n+2) = 1\}.
+\]
+
+\begin{theorem}\label{thm:main}
+Let $k \ge 3$ be an odd integer.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+  \item For every completely multiplicative $f : \mathbb{N}_{>0} \to \mu_k$, the natural density $\delta(f) = \lim_{X\to\infty} A_f(X)$ exists and satisfies $\delta(f) > 0$.
+  \item There exists an integer $B(k) \ge 1$ such that $r(k,3,p) \le B(k)$ for every prime $p > B(k)+2$. In particular, $\Lambda(k,3) \le B(k) < \infty$.
+\end{enumerate}
+\end{theorem}
+
+For one-bounded functions $u,v : \mathbb{N}_{>0} \to \mathbb{C}$ and $Y \ge 1$, define the pretentious squared distance and its limit by
+\[
+D_Y(u,v)^2 = \sum_{p \le Y} \frac{1 - \operatorname{Re}(u(p)\overline{v(p)})}{p},
+\qquad
+D_\infty(u,v)^2 = \lim_{Y\to\infty} D_Y(u,v)^2 \in [0,\infty],
+\]
+where the sum runs over primes $p \le Y$. For a Dirichlet character $\psi \pmod q$ and $t \in \mathbb{R}$, set $\psi_t(n) = \psi(n)n^{it}$.
+
+\medskip
+\noindent\textbf{Theorem A (\code{AffineElliott.Registration.ordinary}, \code{PALOMAR-2026-12-19-000126}).}
+\emph{Let $g_0, g_1, g_2 : \mathbb{N}_{>0} \to \mathbb{C}$ be multiplicative on coprime pairs with $g_i(1)=1$ and $|g_i(n)| \le 1$ for all $n \ge 1$. If there exists $j \in \{0,1,2\}$ such that for every modulus $q \ge 1$ and every Dirichlet character $\psi \pmod q$,
+\begin{equation}\label{eq:strong}
+\lim_{X\to\infty} \inf_{|t| \le X} D_X(g_j, \psi_t) = \infty,
+\end{equation}
+then
+\[
+\lim_{X\to\infty} \frac{1}{\lfloor X \rfloor}\sum_{n=1}^{\lfloor X \rfloor} g_0(n)g_1(n+1)g_2(n+2) = 0.
+\]}
+
+\medskip
+In this specialization of \code{ordinary}, the three affine forms have slopes $(1,1,1)$ and shifts $(0,1,2)$, the functions are independent of $X$, and the periodic weight is identically $1$ (period $1$). Condition~\eqref{eq:strong} supplies strong nonpretentiousness of the distinguished factor. Multiplying the \code{ordinary} conclusion (normalized by $X$) by $X/\lfloor X \rfloor$ yields the displayed normalization.
+
+For twist removal in the manuscript we invoke the $q=1$ specialization of the proved declaration \code{New.grh} from \code{AffineGRH.New.Main}. The $L$-function of the unique character modulo $1$ is the Riemann zeta function $\zeta(s)$, so $\zeta(s) \ne 0$ for $\operatorname{Re}(s) > 1/2$ and $s \ne 1$. In the Lean~4.37.0 wrapper \code{Erdos436PartsII.lean}, the analytic inputs are discharged from \code{ElliottSolution}, \code{AffineGRH.New.Main}, and the three \code{AffineElliott} modules \code{Divergence}, \code{SmallGap}, and \code{Cutoff}, and the audit checks that both final theorems depend only on \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+
+\section{Twist Removal Under RH}\label{sec:twist}
+
+\begin{lemma}\label{lem:twist}
+Under the Riemann Hypothesis for $\zeta(s)$,
+\[
+\lim_{X\to\infty} \inf_{1 \le |u| \le X^2} D_X(1, n^{iu})^2 = \infty.
+\]
+\end{lemma}
+
+\begin{proof}
+By complex conjugation we may assume $u \ge 1$. For $X \ge e^e$, set $\sigma = 1 + 1/\log X \in (1,2]$. For $\operatorname{Re}(s) > 1$, let $F(s) = \sum_p \sum_{m=1}^\infty m^{-1} p^{-ms}$ be the holomorphic logarithm of $\zeta(s)$ normalized to be real on $(1,\infty)$, so that $\exp F(s) = \zeta(s)$ and $\operatorname{Re} F(s) = \log|\zeta(s)|$. Prime powers with $m \ge 2$ contribute at most $\sum_p (2p(p-1))^{-1} < 1/2$. For $p \le X$, $1 - p^{-1/\log X} \le (\log p)/\log X$, so $\sum_{p\le X} (1 - p^{-1/\log X})p^{-1} = O(1)$ by Chebyshev's estimate. For $p > X$, using $\pi(t) \le C_1 t/\log t$ and substituting $t = X^v$,
+\[
+\sum_{p>X} p^{-\sigma} \le \sigma \int_X^\infty \pi(t) t^{-\sigma-1}\,dt \le 2C_1 \int_X^\infty \frac{dt}{t^\sigma \log t} = 2C_1 \int_1^\infty \frac{e^{-v}}{v}\,dv \le 2C_1 e^{-1}.
+\]
+Combining these bounds with Mertens' estimate $\sum_{p\le X} p^{-1} = \log\log X + O(1)$, there exists an absolute constant $C_0 > 0$ such that
+\begin{equation}\label{eq:mertens-zeta}
+D_X(1, n^{iu})^2 \ge \log\log X - \operatorname{Re} F(\sigma + iu) - C_0.
+\end{equation}
+
+For $\operatorname{Re}(s) > 0$ and $s \ne 1$, the identity $\zeta(s) = 1 + (s-1)^{-1} - s\int_1^\infty \{t\} t^{-s-1}\,dt$ yields
+\[
+|\zeta(s)| \le 1 + \frac{1}{|s-1|} + \frac{|s|}{\operatorname{Re}(s)}.
+\]
+Put $U_0 = \exp(e^5)$. If $1 \le u \le U_0$, then $|\zeta(\sigma+iu)| \le U_0 + 4$, and hence $\operatorname{Re} F(\sigma+iu) \le \log(U_0+4)$.
+
+If $u > U_0$, set $s_0 = 2+iu$, $R_0 = 11/8$, and $r_0 = 5/4$. On the closed disk $|w - s_0| \le R_0$ we have $\operatorname{Re}(w) \ge 5/8$, $\operatorname{Im}(w) \ge u - 11/8 > 2$ (in particular $w \ne 1$), and $|w| < 2u$, so $|\zeta(w)| \le 3/2 + (8/5)|w| \le 3|w| < 8u$ and $\operatorname{Re} F(w) \le \log(8u)$. Under RH, $F$ continues uniquely as a holomorphic logarithm of $\zeta$ to a simply connected neighborhood of this closed disk, with $|F(s_0)| \le \sum_{n\ge 2} n^{-2} < 1$. Writing $M(r) = \max_{|w-s_0|=r} |F(w)|$, the Borel--Carath\'eodory inequality gives
+\[
+M(r_0) \le \frac{2r_0}{R_0-r_0}\log(8u) + \frac{R_0+r_0}{R_0-r_0} = 20\log(8u) + 21 \le (\log u)^2,
+\]
+since $\log u > e^5 > 148$ implies $41\log(8u) \le 82\log u < (\log u)^2$. Put $\delta = 1/\log\log u \in (0,1/5)$, $r_2 = 1-\delta$, and $r_1 = 1$. On $|w-s_0|=r_2$ we have $\operatorname{Re}(w) \ge 1+\delta$, so $M(r_2) \le F(1+\delta) = \log\zeta(1+\delta) \le \log(1+1/\delta) \le \log(2\log\log u) =: B$, with $B > 1$. By Hadamard's three-circles theorem, $M(r_1) \le M(r_2)^{1-\theta} M(r_0)^\theta$ where $\theta = \log(r_1/r_2)/\log(r_0/r_2) \in (0,1)$. Since $e^{-2\delta} \le 1-\delta$ for $0 < \delta \le 1/2$, we have $\log(r_1/r_2) \le 2\delta$; since $r_0/r_2 > 5/4 > e^{1/5}$, we have $\log(r_0/r_2) > 1/5$. Hence $0 < \theta < 10\delta = 10/\log\log u$, and therefore
+\[
+M(r_1) \le B^{1-\theta}(\log u)^{2\theta} \le B\exp(2\theta\log\log u) \le e^{20} B = e^{20}\log(2\log\log u).
+\]
+Because $|(\sigma+iu)-s_0| < 1 = r_1$, the maximum modulus principle implies $\operatorname{Re} F(\sigma+iu) \le e^{20}\log(2\log\log u)$. Substituting into~\eqref{eq:mertens-zeta} over both ranges $1 \le u \le U_0$ and $U_0 < u \le X^2$ yields
+\[
+\inf_{1 \le u \le X^2} D_X(1, n^{iu})^2 \ge \log\log X - e^{20}\log(2\log\log X + 2\log 2) - \log(U_0+4) - C_0 \to \infty. \qedhere
+\]
+\end{proof}
+
+\begin{remark}
+Unconditionally, the Vinogradov--Korobov zero-free region yields the same conclusion as Lemma~\ref{lem:twist} (see Klurman, Mangerel, and Ter\"av\"ainen~\cite[Lemma~5.1]{KMT}). In our Lean~4.37.0 build, \code{AffineElliott.gap_fraction} \code{New.grh} supplies the corresponding separation directly from Dirichlet GRH.
+\end{remark}
+
+\begin{lemma}\label{lem:untwist}
+Fix $k \ge 1$ and let $g : \mathbb{N}_{>0} \to \mu_k$ be completely multiplicative. If $D_\infty(g,\psi) = \infty$ for every modulus $q \ge 1$ and every Dirichlet character $\psi \pmod q$, then $g$ satisfies condition~\eqref{eq:strong}.
+\end{lemma}
+
+\begin{proof}
+Suppose~\eqref{eq:strong} fails for some $\psi \pmod q$: there exist $C > 0$, a sequence $X_j \to \infty$, and heights $|t_j| \le X_j$ with $D_{X_j}(g,\psi_{t_j})^2 \le C$. Set $L = k\varphi(q) \ge 1$. On the unit circle, $1 - \operatorname{Re}(z^L) \le L^2(1 - \operatorname{Re} z)$ because $|\sin(L\beta)| \le L|\sin\beta|$. For every prime $p \nmid q$, we have $g(p)^L = \psi(p)^L = 1$, and thus
+\[
+D_{X_j}(1, n^{iLt_j})^2 \le L^2 D_{X_j}(g, \psi_{t_j})^2 + 2\sum_{p\mid q} p^{-1} \le L^2 C + 2\sum_{p\mid q} p^{-1} =: C'.
+\]
+Eventually $L|t_j| \le L X_j \le X_j^2$, so Lemma~\ref{lem:twist} forces $|Lt_j| < 1$ for all sufficiently large $j$. Passing to a subsequence with $Lt_j \to v \in [-1,1]$ and letting $j \to \infty$ at each fixed finite cutoff $Y \ge 1$ (using monotonicity in $Y$ and continuity in the height) yields $D_\infty(1, n^{iv})^2 \le C'$. If $v \ne 0$, pick an integer $b \ge 1$ with $|bv| \ge 1$; the power inequality gives $D_\infty(1, n^{ibv})^2 \le b^2 C'$, contradicting Lemma~\ref{lem:twist} as $X \to \infty$. Therefore $v = 0$, so $t_j \to 0$. Letting $j \to \infty$ on every fixed cutoff $Y \ge 1$ yields $D_\infty(g,\psi)^2 \le C < \infty$, a contradiction.
+\end{proof}
+
+\section{Finite-Distance Subgroup and Fourier Reduction}\label{sec:fourier}
+
+Fix $k \ge 1$ and a completely multiplicative function $f : \mathbb{N}_{>0} \to \mu_k$. Define
+\[
+H = \{a \in \mathbb{Z}/k\mathbb{Z} : \exists q \ge 1,\ \exists \psi \pmod q,\ D_\infty(f^a,\psi) < \infty\}.
+\]
+
+\begin{lemma}\label{lem:subgroup}
+For $a \in \mathbb{Z}/k\mathbb{Z}$ and $\psi \pmod q$, we have $D_\infty(f^a,\psi) < \infty$ if and only if the exceptional prime set $E = \{p \text{ prime} : p \nmid q,\ f(p)^a \ne \psi(p)\}$ satisfies $\sum_{p\in E} 1/p < \infty$. Moreover, $H$ is a subgroup of $\mathbb{Z}/k\mathbb{Z}$.
+\end{lemma}
+
+\begin{proof}
+Set $M_0 = k\varphi(q) \ge 1$. If $M_0 = 1$, then $k=1$ and $E = \varnothing$, so the equivalence holds immediately. Otherwise $M_0 \ge 2$ and $c_0 = 1 - \cos(2\pi/M_0) > 0$. For $p \nmid q$, we have $f(p)^a\overline{\psi(p)} \in \mu_{M_0}$, so the $p$-th summand is at least $c_0/p$ when $p \in E$ and $0$ otherwise. For $p \mid q$, the numerator is $1$, contributing $1/p$. Hence
+\[
+c_0 \sum_{p\in E} \frac{1}{p} \le D_\infty(f^a,\psi)^2 \le 2\sum_{p\in E} \frac{1}{p} + \sum_{p\mid q} \frac{1}{p}.
+\]
+Clearly $0 \in H$ (taking $q=1$ and the principal character). If $a,b \in H$ with characters $\psi_1 \pmod{q_1}$, $\psi_2 \pmod{q_2}$ and exceptional sets $E_1, E_2$, then the product character $\psi$ modulo $q = \operatorname{lcm}(q_1,q_2)$ satisfies $f(p)^{a+b} = \psi(p)$ for every $p \nmid q$ outside $E_1 \cup E_2$, so $a+b \in H$. Because $\mathbb{Z}/k\mathbb{Z}$ is finite, $H$ is a subgroup.
+\end{proof}
+
+Write $H = d\mathbb{Z}/k\mathbb{Z}$ for the unique positive divisor $d \mid k$ ($d = k$ allowed), set $h = k/d$, and put $G = f^d : \mathbb{N}_{>0} \to \mu_h$. Then $D_\infty(G,\psi) < \infty$ for some Dirichlet character $\psi \pmod Q$, and $h$ is odd whenever $k$ is odd.
+
+\begin{proposition}\label{prop:fourier}
+As $X \to \infty$, $A_f(X) = d^{-3} A_G(X) + o(1)$.
+\end{proposition}
+
+\begin{proof}
+Expanding $\mathbf{1}_{z=1} = k^{-1}\sum_{a\in\mathbb{Z}/k\mathbb{Z}} z^a$ at $n, n+1, n+2$ yields
+\[
+A_f(X) = \frac{1}{k^3}\sum_{(a,b,c)\in(\mathbb{Z}/k\mathbb{Z})^3} \frac{1}{\lfloor X \rfloor}\sum_{n=1}^{\lfloor X \rfloor} f(n)^a f(n+1)^b f(n+2)^c.
+\]
+Every triple $(a,b,c) \notin H^3$ contains a coordinate outside $H$, so Lemma~\ref{lem:untwist} and Theorem~A imply that its mean tends to $0$. The remaining sum over $H^3$ equals
+\[
+\frac{1}{k^3}\sum_{u,v,w\in\mathbb{Z}/h\mathbb{Z}} \frac{1}{\lfloor X \rfloor}\sum_{n=1}^{\lfloor X \rfloor} G(n)^u G(n+1)^v G(n+2)^w = \left(\frac{h}{k}\right)^3 A_G(X) = d^{-3} A_G(X). \qedhere
+\]
+\end{proof}
+
+\section{Finite-Distance Positive Natural Density}\label{sec:density}
+
+\begin{proposition}\label{prop:density}
+Let $k \ge 1$ be odd, $h \mid k$, $G : \mathbb{N}_{>0} \to \mu_h$ be completely multiplicative, and suppose $D_\infty(G,\psi) < \infty$ for some character $\psi \pmod Q$ ($Q \ge 1$). Then $\lim_{X\to\infty} A_G(X)$ exists and is strictly positive.
+\end{proposition}
+
+\begin{proof}
+Let $E = \{p \text{ prime} : p \nmid Q,\ G(p) \ne \psi(p)\}$; by Lemma~\ref{lem:subgroup}, $\sum_{p\in E} 1/p < \infty$.
+
+\emph{Step 1 (Parity and order of $\psi$).} For every residue class $r \pmod Q$ with $\gcd(r,Q)=1$, Dirichlet's theorem gives $\sum_{p\equiv r\pmod Q} 1/p = \infty$, so there exists a prime $p \equiv r \pmod Q$ with $p \nmid Q$ and $p \notin E$, giving $\psi(r)^h = G(p)^h = 1$. Hence $\psi^h$ is principal, $\psi(n) \in \mu_h$ whenever $\gcd(n,Q)=1$, and since $\psi(-1)^2 = 1$ and $h$ is odd, we obtain $\psi(-1) = 1$. (This is the sole place where oddness of $k$ enters.)
+
+\emph{Step 2 (Positive lower density via the $M^k m \pm 1$ sieve).} Choose a finite subset $E_0 \subseteq E$ such that $\sigma := \sum_{p\in E\setminus E_0} 1/p < 1/3$. Set $M = \max(2, Q\prod_{p\in E_0} p)$ (more precisely, take $M = Q\prod_{p\in E_0} p$, replacing $1$ by $2$ if needed so that $M \ge 2$). Put $E' = \{p \in E : p \nmid M\}$, so $\sum_{p\in E'} 1/p \le \sigma < 1/3$. Let $C_M = M^{k+1} + M^k + 1$. For $X \ge C_M$, put $T = \lfloor (X - M^k - 1)/M^{k+1} \rfloor \ge 1$. For each integer $1 \le t \le T$, set $m_t = 1 + Mt$ and $n_t = M^k m_t - 1$. The integers $n_t$ are pairwise distinct and satisfy
+\[
+1 \le n_t < n_t+1 = M^k m_t < n_t+2 = M^k m_t + 1 \le M^{k+1} T + M^k + 1 \le X,
+\]
+and separately $M^{k+1} T + M^k + 1 \le C_M T$ for $T \ge 1$.
+
+The three values $m_t, n_t, n_t+2$ are congruent to $1, -1, 1 \pmod M$, hence coprime to $M$ (and therefore to $Q$ and to every prime in $E \setminus E'$). Whenever none of $m_t, n_t, n_t+2$ is divisible by a prime in $E'$, the function $G$ agrees with $\psi$ on all three numbers (we do not evaluate $\psi$ at $M^k m_t$, where $\psi$ vanishes if $Q > 1$), so $G(m_t) = \psi(1) = 1$, $G(n_t) = \psi(-1) = 1$, and $G(n_t+2) = \psi(1) = 1$; by complete multiplicativity and $h \mid k$, $G(n_t+1) = G(M)^k G(m_t) = 1$.
+
+No prime $p > C_M T$ divides any of $m_t, n_t, n_t+2 \le C_M T$. For each $p \in E'$ with $p \le C_M T$, since $p \nmid M$, each of the three linear congruences $1+Mt \equiv 0$, $M^k(1+Mt)-1 \equiv 0$, and $M^k(1+Mt)+1 \equiv 0 \pmod p$ has a unique solution class modulo $p$, eliminating at most $\lfloor T/p \rfloor + 1 \le T/p + 1$ indices $t \in [1,T]$. Stopping the rounding sum at $p \le C_M T$, at most
+\[
+\sum_{\substack{p\in E' \\ p \le C_M T}} 3\left(\frac{T}{p} + 1\right) \le 3\sigma T + 3\pi(C_M T)
+\]
+values of $t$ fail. Thus $A_G(X) \ge (T - 3\sigma T - 3\pi(C_M T))/\lfloor X \rfloor$, which by the prime number theorem gives $\liminf_{X\to\infty} A_G(X) \ge (1 - 3\sigma)/M^{k+1} > 0$.
+
+\emph{Step 3 (Existence of the limit via periodic approximation).} Fix $0 < \varepsilon \le 1/6$. Choose a finite set of primes $S$ containing all prime divisors of $Q$ and enough of $E$ that $\sum_{p\in E\setminus S} 1/p < \varepsilon$. Define a completely multiplicative function $G_S : \mathbb{N}_{>0} \to \mu_h$ by $G_S(p) = G(p)$ for $p \in S$ and $G_S(p) = \psi(p)$ for $p \notin S$. Put $N = \lfloor X \rfloor$. Whenever $1 \le n \le N$ satisfies $G(n) \ne G_S(n)$, some prime $p \in E \setminus S$ divides $n$; this occurs for at most $\sum_{p\in E\setminus S} \lfloor N/p \rfloor \le \varepsilon N$ integers $n \in [1,N]$. Next choose an integer $R \ge 1$ with $\sum_{p\in S} p^{-R} < \varepsilon$, set $W = Q\prod_{p\in S} p^R$, and define $\widetilde{G}(n) = G_S(n)$ if $p^R \nmid n$ for all $p \in S$, and $\widetilde{G}(n) = 1$ otherwise. The set $\{1 \le n \le N : G_S(n) \ne \widetilde{G}(n)\}$ has cardinality at most $\sum_{p\in S} \lfloor N/p^R \rfloor \le \varepsilon N$.
+
+To verify that $\widetilde{G}$ is $W$-periodic, let $n_1 \equiv n_2 \pmod W$. Because $p^R \mid W$ for all $p \in S$, the condition $\forall p \in S,\ p^R \nmid n_i$ holds simultaneously for $n_1$ and $n_2$. If it fails, $\widetilde{G}(n_1) = 1 = \widetilde{G}(n_2)$. Otherwise $a_p := v_p(n_1) = v_p(n_2) < R$ for every $p \in S$. Writing $n_i = (\prod_{p\in S} p^{a_p}) m_i$, for each prime $p \mid Q$ with $e_p = v_p(Q)$ we have $p^{R+e_p} \mid W$, and dividing out $p^{a_p}$ yields modulus $p^{R+e_p-a_p}$ with $R+e_p-a_p \ge e_p$. Cancelling the coprime factor $\prod_{q\in S\setminus\{p\}} q^{a_q}$ gives $m_1 \equiv m_2 \pmod{p^{e_p}}$, hence $m_1 \equiv m_2 \pmod Q$ by the Chinese remainder theorem, so $\psi(m_1)=\psi(m_2)$ and $\widetilde{G}(n_1)=\widetilde{G}(n_2)$.
+
+Altogether, $\#\{1 \le n \le N : G(n) \ne \widetilde{G}(n)\} \le 2\varepsilon N$. Let $I(n) = \mathbf{1}_{\widetilde{G}(n)=\widetilde{G}(n+1)=\widetilde{G}(n+2)=1}$, which is $W$-periodic. Each integer in $[1,N]$ where $G$ and $\widetilde{G}$ differ affects at most three starting indices $n \in [1,N-2]$, and the last two indices $N-1, N$ contribute at most $2/N$ after averaging. Therefore
+\[
+\left|A_G(X) - \frac{1}{N}\sum_{n=1}^{N} I(n)\right| \le 6\varepsilon + \frac{2}{N}.
+\]
+Because $N^{-1}\sum_{n=1}^{N} I(n) \to c_\varepsilon := W^{-1}\sum_{n=1}^W I(n)$ as $X \to \infty$, it follows that $\limsup_{X\to\infty} A_G(X) - \liminf_{X\to\infty} A_G(X) \le 12\varepsilon$. Letting $\varepsilon \downarrow 0$ completes the proof.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Part~(1) follows immediately from Propositions~\ref{prop:fourier} and~\ref{prop:density}.
+
+For Part~(2), endow $\mu_k$ with the discrete topology and form the product space $\Omega_k = \prod_{p\text{ prime}} \mu_k$, which is compact by Tychonoff's theorem. Each $\omega \in \Omega_k$ extends uniquely to a completely multiplicative function $f_\omega : \mathbb{N}_{>0} \to \mu_k$. For every integer $n \ge 1$, the set
+\[
+U_n = \{\omega \in \Omega_k : f_\omega(n) = f_\omega(n+1) = f_\omega(n+2) = 1\}
+\]
+depends only on the finitely many coordinates $p \le n+2$, so $U_n$ is open. By Part~(1), $\{U_n : n \ge 1\}$ is an open cover of $\Omega_k$. Let $U_{n_1}, \dots, U_{n_s}$ be a finite subcover and put $B(k) = \max(n_1,\dots,n_s) \ge 1$.
+
+Now let $p > B(k)+2$ be any prime. Let $g$ generate the cyclic group $(\mathbb{Z}/p\mathbb{Z})^\times$ and put $e = \gcd(k,p-1) \mid k$. Define $\chi : (\mathbb{Z}/p\mathbb{Z})^\times \to \mu_e \subseteq \mu_k$ by $\chi(g^t) = \exp(2\pi i t/e)$. Then $\chi(x) = 1$ if and only if $e \mid t$, which holds if and only if $x$ is a $k$-th power residue modulo $p$. Define $\omega \in \Omega_k$ by $\omega(q) = \chi(q \bmod p)$ for primes $q \ne p$ and $\omega(p) = 1$. Since $\{U_{n_1},\dots,U_{n_s}\}$ covers $\Omega_k$, there exists $1 \le n \le B(k)$ with $\omega \in U_n$. Because $n+i \le B(k)+2 < p$ for $i \in \{0,1,2\}$, we have $\chi((n+i)\bmod p) = f_\omega(n+i) = 1$, so $n, n+1, n+2$ are all nonzero $k$-th power residues modulo $p$. Thus $r(k,3,p) \le B(k)$ for every prime $p > B(k)+2$, and hence $\Lambda(k,3) \le B(k) < \infty$.
+\end{proof}
+
+\begin{remark}[Quintic lower bound replay]
+Using Ellweb3's 239-exception quintic certificate~\cite{Sufiyanov} (included in the supplement as \code{quintic_labels.txt}), our independent C11 segmented sieve \code{verify_quintic.c} checked all $3{,}669{,}607{,}237$ starts and confirmed that the first $(1,1,1)$ triple occurs at $3{,}669{,}607{,}237$, giving $\Lambda(5,3) \ge 3{,}669{,}607{,}237$ via Mills~\cite[Theorem~3]{Mi63}. The pinned archive MD5 and file SHA-256 digests are
+\begin{align*}
+\text{Zenodo v1.6.0 ZIP (MD5)} &: \text{\footnotesize\code{cc88e0f09b1755a2e7606d29822de482}},\\
+\text{\code{quintic_labels.txt}} &: \text{\footnotesize\code{d97f47a761c9fa755d92e6c47d6d9219837c038879a09741ce98a83863c03418}},\\
+\text{\code{verify_quintic.c}} &: \text{\footnotesize\code{21ad405a6cd47808b5d092cfb9e509f02b89e04010b2ae600a24390fa3c52290}}.
+\end{align*}
+This computation is supplementary and is not needed for Theorem~\ref{thm:main}.
+\end{remark}
+
+\section{Formal Verification and Audit Record}\label{sec:verification}
+
+The complete statement and proof of Theorem~\ref{thm:main} are formalized in unmodified stock Lean~4.37.0, pinned against \code{leanprover-community/mathlib4} and \code{Vulkin-prog/affine-elliott-lean}:
+\begin{align*}
+\text{Lean~4.37.0 commit} &: \text{\small\code{8ace68f13a4e75a6379035dc8cb6366221ca8c1d}},\\
+\text{Mathlib commit} &: \text{\small\code{b19a33db3379b26e9dd8e640ee93c4f0548fca0a}},\\
+\text{\code{affine-elliott-lean}} &: \text{\small\code{0ab1014590b54c25ad1ccee5bb29ad43281ac785}}.
+\end{align*}
+The wrapper \code{Erdos436PartsII.lean} discharges all eight fields of \code{Erdos436.Core.Input} directly from \code{AffineElliott}:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\code{Registration.ordinary}, & \code{gap_fraction} \code{New.grh}, & \code{amplify_distance}, & \code{unit_power_cost},\\
+\code{twist_nat_mul}, & \code{phase_norm}, & \code{distance_mono}, & \code{continuous_twist_distance}.
+\end{tabular}
+\end{center}
+The independent audit \code{Audit436PartsII.lean} retains its own copies of \code{IsPowerResidue}, \code{r}, and \code{runLimsup} from \code{436.lean}, checks definitional equality for all three definitions and both theorem types, and rejects every axiom outside \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+
+On Linux hosts capped at $65{,}530$ memory mappings (\code{vm.max_map_count}), loading every optional interpreter artifact during the full \code{ElliottSolution} import exceeds the OS limit. Our build runner therefore links the original Lean artifacts under a compact search path that omits optional proof-module interpreter files, following the procedure documented in \code{affine-elliott-lean}. The full transitive kernel replay (\texttt{leanchecker -{}-fresh -v} \code{Erdos436PartsII}) exited with status~$0$ in $4{,}845.07\,$s. Table~\ref{tab:ledger} summarizes every verification receipt archived in the supplement.
+
+\begin{table}[ht]
+\centering\small
+\caption{Verification ledger for Erd\H{o}s Problem~\#436, Part~(ii).}\label{tab:ledger}
+\fit{\begin{tabular}{@{}llrl@{}}\toprule
+Stage & Scope & Time & Result / SHA-256 prefix\\ \midrule
+Source pin check & \code{check_436.py} vs.\ \code{436.lean} and \code{0ab10145} & $0.04\,$s & PASS (\code{rc=0})\\
+Stage 1 smoke & \code{Erdos436Core} + \code{Erdos436Smoke} (5{,}530 jobs) & $6.63\,$s & PASS; compact smoke $1.99\,$s\\
+Upstream build & \code{ElliottSolution} (27{,}480 jobs, incl.\ \code{New.grh}) & $7{,}359.67\,$s & PASS (\code{rc=0})\\
+Wrapper build & \code{Erdos436PartsII.lean} (unconditional) & $52.94\,$s & PASS (\code{rc=0})\\
+Axiom and type audit & \code{Audit436PartsII.lean} (2 final theorems) & $4.95\,$s & standard axioms only (\code{7bb734fbef85fb09})\\
+Transitive replay & \texttt{leanchecker -{}-fresh -v} \code{Erdos436PartsII} & $4{,}845.07\,$s & PASS (\code{d92c2f0a6a864393})\\
+Local Lean~4.33.1 & \code{Erdos436Reduction.lean} (conditional, 14 reports) & local & PASS; \texttt{leanchecker -{}-fresh} (\code{d1d0b17d14338440})\\
+Quintic replay & \code{verify_quintic.c}, $3{,}669{,}607{,}237$ starts & local & PASS (\code{-B}/\code{-B -O} identical; \code{f09192722b4d7381})\\
+Blinded audit & Claude Fable~5.2 (tools disabled, 33{,}386 B) & n/a & \code{ACCEPT} (\code{af849b3b633b9723})\\ \bottomrule
+\end{tabular}}
+\end{table}
+
+The blinded review packet (SHA-256 below) and full verdict report are included in the supplement:
+\[
+\text{\small\code{af849b3b633b9723884305da67a61d072f44db950f1c646f4e0fa380c13cb28b}}.
+\]
+The reviewer noted that the blinded packet could not independently re-verify the full source trees of \code{New.grh} and \code{elliott_ordinary} (which are covered by the upstream Palomar dual-kernel build and our transitive \texttt{leanchecker -{}-fresh} replay), confirmed that all constants and steps in the written reduction hold without fatal flaw, and recorded two minor harmless remarks (explicitly stating $\varepsilon \le 1/6$ in Step~3, incorporated above, and noting that the $M = 1 \to 2$ adjustment in Step~2 is harmless).
+
+\section*{Acknowledgments and Use of Automated Tools}
+
+The author directed the problem formulation, target selection, literature verification, orchestration, and final publication audit, and takes full responsibility for the content of this paper. Large language models and automated reasoning workflows (including OpenAI Codex/GPT, Anthropic Claude, and Google Gemini systems) were used extensively for proof drafting, Lean~4 formalization, build scripting, adversarial review, and independent quintic verification. No step of the main theorems relies on trusting AI-generated prose: both \code{Erdos436.erdos_436.parts.ii} and \code{Erdos436.erdos_436_positive_natural_density} are independently machine-checked end-to-end by the unmodified Lean~4.37.0 kernel and transitive \texttt{leanchecker -{}-fresh} replay using only the standard axioms (\code{propext}, \code{Classical.choice}, and \code{Quot.sound}), and all companion sources and verification receipts are publicly archived for independent reproduction.
+
+\begin{thebibliography}{11}
+\bibitem{Alpoge} L. Alp\"oge (with Claude; Anthropic), \emph{Announcement of Lean proofs of RH and Dirichlet GRH}, released 20 November 2026 (internal timeline through 16 November 2026), \href{https://alpo.ge/remark.pdf}{alpo.ge/remark.pdf}. The ported closure is \code{AffineGRH.New.Main} in \code{Vulkin-prog/affine-elliott-lean}.
+\bibitem{EG80} P. Erd\H{o}s and R. L. Graham, \emph{Old and new problems and results in combinatorial number theory}, Monographies de L'Enseignement Math\'ematique \textbf{28}, Universit\'e de Gen\`eve (1980), 86--87.
+\bibitem{Hi91} A. Hildebrand, \emph{On consecutive $k$th power residues. II}, Michigan Math. J. \textbf{38}, no.~2 (1991), 241--253, \href{https://doi.org/10.1307/mmj/1029004331}{doi:10.1307/mmj/1029004331}.
+\bibitem{KMT} O. Klurman, A. P. Mangerel, and J. Ter\"av\"ainen, \emph{On Elliott's conjecture and applications}, arXiv preprint (2023; v2 updated 26 May 2023), \href{https://arxiv.org/abs/2304.05344v2}{arXiv:2304.05344v2}, Lemma~5.1.
+\bibitem{Lavi} Y. Lavi, \emph{Three consecutive fifth-power residues and the density of multiplicative triples}, Hexagon preprint (17 December 2026), \href{https://hexagonmath.org/pdf/2612.03140v1}{hexagon:2612.03140v1}.
+\bibitem{LL62} D. H. Lehmer and E. Lehmer, \emph{On runs of residues}, Proc. Amer. Math. Soc. \textbf{13}, no.~1 (1962), 102--106, \href{https://doi.org/10.1090/S0002-9939-1962-0138582-6}{doi:10.1090/S0002-9939-1962-0138582-6} (JSTOR alias \code{10.2307/2033781}).
+\bibitem{LLMS62} D. H. Lehmer, E. Lehmer, W. H. Mills, and J. L. Selfridge, \emph{Machine proof of a theorem on cubic residues}, Math. Comp. \textbf{16}, no.~80 (1962), 407--415, \href{https://doi.org/10.1090/S0025-5718-1962-0162379-2}{doi:10.1090/S0025-5718-1962-0162379-2}.
+\bibitem{Mi63} W. H. Mills, \emph{Characters with preassigned values}, Canad. J. Math. \textbf{15} (1963), 169--171, \href{https://doi.org/10.4153/CJM-1963-019-3}{doi:10.4153/CJM-1963-019-3}.
+\bibitem{Plasma} Plasma AI, \emph{Three consecutive ones for odd-order multiplicative functions}, research notes, \href{https://github.com/plasma-ai/erdos/blob/da4fcd29c885f37e5932ad6d298a83342fae2269/wiki/research/leads/odd_multiplicative_triples/proof_sketch.md}{plasma-ai/erdos} (commit \code{da4fcd29c885f37e}).
+\bibitem{Pouly} B. Pouly, \emph{An inverse theorem for affine correlations of multiplicative functions}, Hexagon preprint (14 December 2026), \href{https://hexagonmath.org/pdf/2612.02133v2}{hexagon:2612.02133v2}; Zenodo v2 (20 December 2026), \href{https://doi.org/10.5281/zenodo.25441937}{doi:10.5281/zenodo.25441937} (concept \href{https://doi.org/10.5281/zenodo.25210646}{doi:10.5281/zenodo.25210646}); and Palomar registry entry \code{PALOMAR-2026-12-19-000126} (19 December 2026).
+\bibitem{Sufiyanov} E. Sufiyanov, \emph{Three consecutive quintic residues: Erd\H{o}s Problem \#436, certificate, code and Lean proofs}, version 1.6.0, Zenodo (10 December 2026), \href{https://doi.org/10.5281/zenodo.25032557}{doi:10.5281/zenodo.25032557} (concept \href{https://doi.org/10.5281/zenodo.25016750}{doi:10.5281/zenodo.25016750}).
+\end{thebibliography}
+
+\end{document}
