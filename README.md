@@ -7,6 +7,9 @@ Alexander J. D. Russell · [ORCID 0009-0005-1759-4460](https://orcid.org/0009-00
 **Author:** Alexander J. D. Russell ([ORCID 0009-0005-1759-4460](https://orcid.org/0009-0005-1759-4460))
 **Citation:** A. J. D. Russell
 **Date:** 21 December 2026
+**Zenodo Version DOI (`v1.0.0`):** [`10.5281/zenodo.25476716`](https://doi.org/10.5281/zenodo.25476716)
+**Zenodo Concept DOI:** [`10.5281/zenodo.25476715`](https://doi.org/10.5281/zenodo.25476715)
+**Release Tag:** [`v1.0.0`](https://github.com/AlexxRussell/erdos-436-parts-ii/releases/tag/v1.0.0)
 **Target:** `erdos_436.parts.ii` in `FormalConjectures/ErdosProblems/436.lean` (SHA-256 `6fd58530b10a6802046459b635979c8b602ed20770703b1f1f86774b23e8bc97`)
 
 ## Main Theorem
