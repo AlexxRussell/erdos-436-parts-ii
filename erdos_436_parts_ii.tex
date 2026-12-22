@@ -26,7 +26,7 @@
 
 \author{Alexander J. D. Russell}
 \thanks{ORCID: \href{https://orcid.org/0009-0005-1759-4460}{0009-0005-1759-4460}}
-\date{21 December 2026}
+\date{22 December 2026}
 
 \subjclass[2020]{11A15, 11N37, 11N64, 68V20}
 \keywords{power residues, Erd\H{o}s Problem \#436, consecutive residues, multiplicative functions, affine Elliott theorem, Dirichlet GRH, Lean 4}
@@ -303,20 +303,13 @@ Wrapper build & \code{Erdos436PartsII.lean} (unconditional) & $52.94\,$s & PASS 
 Axiom and type audit & \code{Audit436PartsII.lean} (2 final theorems) & $4.95\,$s & standard axioms only (\code{7bb734fbef85fb09})\\
 Transitive replay & \texttt{leanchecker -{}-fresh -v} \code{Erdos436PartsII} & $4{,}845.07\,$s & PASS (\code{d92c2f0a6a864393})\\
 Local Lean~4.33.1 & \code{Erdos436Reduction.lean} (conditional, 14 reports) & local & PASS; \texttt{leanchecker -{}-fresh} (\code{d1d0b17d14338440})\\
-Quintic replay & \code{verify_quintic.c}, $3{,}669{,}607{,}237$ starts & local & PASS (\code{-B}/\code{-B -O} identical; \code{f09192722b4d7381})\\
-Blinded audit & Claude Fable~5.2 (tools disabled, 33{,}386 B) & n/a & \code{ACCEPT} (\code{af849b3b633b9723})\\ \bottomrule
+Quintic replay & \code{verify_quintic.c}, $3{,}669{,}607{,}237$ starts & local & PASS (\code{-B}/\code{-B -O} identical; \code{f09192722b4d7381})\\ \bottomrule
 \end{tabular}}
 \end{table}
 
-The blinded review packet (SHA-256 below) and full verdict report are included in the supplement:
-\[
-\text{\small\code{af849b3b633b9723884305da67a61d072f44db950f1c646f4e0fa380c13cb28b}}.
-\]
-The reviewer noted that the blinded packet could not independently re-verify the full source trees of \code{New.grh} and \code{elliott_ordinary} (which are covered by the upstream Palomar dual-kernel build and our transitive \texttt{leanchecker -{}-fresh} replay), confirmed that all constants and steps in the written reduction hold without fatal flaw, and recorded two minor harmless remarks (explicitly stating $\varepsilon \le 1/6$ in Step~3, incorporated above, and noting that the $M = 1 \to 2$ adjustment in Step~2 is harmless).
-
 \section*{Acknowledgments and Use of Automated Tools}
 
-The author directed the problem formulation, target selection, literature verification, orchestration, and final publication audit, and takes full responsibility for the content of this paper. Large language models and automated reasoning workflows (including OpenAI Codex/GPT, Anthropic Claude, and Google Gemini systems) were used extensively for proof drafting, Lean~4 formalization, build scripting, adversarial review, and independent quintic verification. No step of the main theorems relies on trusting AI-generated prose: both \code{Erdos436.erdos_436.parts.ii} and \code{Erdos436.erdos_436_positive_natural_density} are independently machine-checked end-to-end by the unmodified Lean~4.37.0 kernel and transitive \texttt{leanchecker -{}-fresh} replay using only the standard axioms (\code{propext}, \code{Classical.choice}, and \code{Quot.sound}), and all companion sources and verification receipts are publicly archived for independent reproduction.
+The author directed the problem formulation, proof strategy, literature checks, and verification pipeline, and takes full responsibility for the mathematical content of this paper. Large language models and automated reasoning workflows (including OpenAI Codex/GPT, Anthropic Claude, and Google Gemini systems) were used to assist with proof drafting, Lean~4 formalization, build scripting, adversarial review, and independent quintic verification. No step of the main theorems relies on trusting AI-generated text: both \code{Erdos436.erdos_436.parts.ii} and \code{Erdos436.erdos_436_positive_natural_density} are independently machine-checked end-to-end by the unmodified Lean~4.37.0 kernel and transitive \texttt{leanchecker -{}-fresh} replay using only the standard axioms (\code{propext}, \code{Classical.choice}, and \code{Quot.sound}), and all companion sources and verification receipts are publicly archived for reproducible verification.
 
 \begin{thebibliography}{11}
 \bibitem{Alpoge} L. Alp\"oge (with Claude; Anthropic), \emph{Announcement of Lean proofs of RH and Dirichlet GRH}, released 20 November 2026 (internal timeline through 16 November 2026), \href{https://alpo.ge/remark.pdf}{alpo.ge/remark.pdf}. The ported closure is \code{AffineGRH.New.Main} in \code{Vulkin-prog/affine-elliott-lean}.

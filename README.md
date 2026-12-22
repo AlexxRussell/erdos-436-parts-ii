@@ -1,15 +1,14 @@
 # Finiteness and positive natural density for three consecutive odd-power residues (Erdos Problem #436, Part (ii))
 
-Alexander J. D. Russell · [ORCID 0009-0005-1759-4460](https://orcid.org/0009-0005-1759-4460) · Version 1.0.0
+Alexander J. D. Russell · [ORCID 0009-0005-1759-4460](https://orcid.org/0009-0005-1759-4460) · Version 1.0.1
 
 [Read the paper](erdos_436_parts_ii.pdf) · [LaTeX source](erdos_436_parts_ii.tex) · [Verification supplement (ZIP)](erdos_436_parts_ii_supplement.zip) · [Citation metadata](ZENODO_METADATA.json)
 
 **Author:** Alexander J. D. Russell ([ORCID 0009-0005-1759-4460](https://orcid.org/0009-0005-1759-4460))
 **Citation:** A. J. D. Russell
-**Date:** 21 December 2026
-**Zenodo Version DOI (`v1.0.0`):** [`10.5281/zenodo.25476716`](https://doi.org/10.5281/zenodo.25476716)
+**Date:** 22 December 2026 (Version `1.0.1`; initial Version `1.0.0`, 21 December 2026, [`10.5281/zenodo.25476716`](https://doi.org/10.5281/zenodo.25476716))
 **Zenodo Concept DOI:** [`10.5281/zenodo.25476715`](https://doi.org/10.5281/zenodo.25476715)
-**Release Tag:** [`v1.0.0`](https://github.com/AlexxRussell/erdos-436-parts-ii/releases/tag/v1.0.0)
+**Release Tag:** [`v1.0.1`](https://github.com/AlexxRussell/erdos-436-parts-ii/releases/tag/v1.0.1)
 **Target:** `erdos_436.parts.ii` in `FormalConjectures/ErdosProblems/436.lean` (SHA-256 `6fd58530b10a6802046459b635979c8b602ed20770703b1f1f86774b23e8bc97`)
 
 ## Main Theorem
@@ -47,13 +46,12 @@ Key upstream attribution:
 | Transitive replay | `leanchecker --fresh -v Erdos436PartsII` | `4,845.07s` | PASS (`d92c2f0a6a864393`) |
 | Local Lean 4.33.1 | `Erdos436Reduction.lean` (conditional, 14 reports) | local | PASS; `leanchecker --fresh` (`d1d0b17d14338440`) |
 | Quintic replay | `verify_quintic.c`, 3,669,607,237 starts | local | PASS (`-B`/`-B -O` identical; `f09192722b4d7381`) |
-| Blinded audit | Claude Fable 5.2 (tools disabled, 33,386 B) | n/a | `ACCEPT` (`af849b3b633b9723`) |
 
 ## Archive Contents
 
 * `erdos_436_parts_ii.tex`: Complete AMS-style LaTeX source (inline verified bibliography, zero em dashes, zero triple hyphens).
-* `erdos_436_parts_ii.pdf`: Compiled 8-page PDF (`166,931` bytes, offline Tectonic `0.17.0 -C`, 3 passes, zero warnings, zero overfull/underfull boxes).
-* `erdos_436_parts_ii_supplement.zip`: Deterministic verification supplement (`36` files, `262,142` bytes) containing the Lean `4.37.0` unconditional suite, Lean `4.33.1` conditional reduction, frozen `436.lean`, quintic verifier and certificate, Colab and local verification logs, blind Claude Fable 5.2 audit packet and `ACCEPT` report, Dec 21 live citation/anti-scoop sheet, `LICENSE-CODE.txt`, and inner `SHA256SUMS`.
+* `erdos_436_parts_ii.pdf`: Compiled 8-page PDF (`165,955` bytes, offline Tectonic `0.17.0 -C`, 3 passes, zero warnings, zero overfull/underfull boxes).
+* `erdos_436_parts_ii_supplement.zip`: Deterministic verification supplement (`36` files, `262,142` bytes) containing the Lean `4.37.0` unconditional suite, Lean `4.33.1` conditional reduction, frozen `436.lean`, quintic verifier and certificate, Colab and local verification logs, review records, live citation sheet, `LICENSE-CODE.txt`, and inner `SHA256SUMS`.
 * `ZENODO_METADATA.json`: Structured archival deposit metadata.
 * `LICENSE-CODE.txt`: MIT license for original verification code and companion data.
 * `SHA256SUMS`: SHA-256 digests of every release file.
@@ -76,8 +74,8 @@ For full Lean `4.37.0` reproduction (including compact-search-path execution on 
 tectonic -C --keep-logs -r 3 erdos_436_parts_ii.tex
 ```
 
-## AI Collaboration Disclosure and Licensing
+## Acknowledgments and Use of Automated Tools
 
-The author directed the problem formulation, target selection, literature verification, orchestration, and publication audit, and takes full responsibility for the content of this release. Large language models and automated reasoning workflows (including OpenAI Codex/GPT, Anthropic Claude, and Google Gemini systems) were used extensively for proof drafting, Lean 4 formalization, build scripting, adversarial review, and independent quintic verification. No step of the main theorems relies on trusting AI-generated prose: both `Erdos436.erdos_436.parts.ii` and `Erdos436.erdos_436_positive_natural_density` are independently machine-checked end-to-end by the unmodified Lean `4.37.0` kernel and transitive `leanchecker --fresh` replay using only the standard axioms (`propext`, `Classical.choice`, and `Quot.sound`), and all companion sources and verification receipts are publicly archived for independent reproduction.
+The author directed the problem formulation, proof strategy, literature checks, and verification pipeline, and takes full responsibility for the mathematical content of this release. Large language models and automated reasoning workflows (including OpenAI Codex/GPT, Anthropic Claude, and Google Gemini systems) were used to assist with proof drafting, Lean 4 formalization, build scripting, adversarial review, and independent quintic verification. No step of the main theorems relies on trusting AI-generated text: both `Erdos436.erdos_436.parts.ii` and `Erdos436.erdos_436_positive_natural_density` are independently machine-checked end-to-end by the unmodified Lean `4.37.0` kernel and transitive `leanchecker --fresh` replay using only the standard axioms (`propext`, `Classical.choice`, and `Quot.sound`), and all companion sources and verification receipts are publicly archived for reproducible verification.
 
 Manuscript and explanatory text: CC-BY-4.0. Original verification code and companion data: MIT (`LICENSE-CODE.txt`). Third-party quintic certificate retains its own MIT notice inside the supplement (`quintic/LICENSE-certificate.txt`).
